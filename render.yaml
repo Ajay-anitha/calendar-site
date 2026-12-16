@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: office-calendar
+    runtime: node
+    plan: starter
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: office-calendar-data
+      mountPath: /opt/render/project/src/server/data
+      sizeGB: 1
+
+  - type: cron
+    name: office-calendar-daily-tn-holiday-check
+    runtime: node
+    schedule: "30 0 * * *"
+    buildCommand: npm install
+    startCommand: node server/cronCheck.js
+    disk:
+      name: office-calendar-data
+      mountPath: /opt/render/project/src/server/data
+      sizeGB: 1
